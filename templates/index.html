@@ -1,0 +1,1196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishLens - Email Phishing Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Segoe+UI:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base resets */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1E3A5F;
+            --primary-light: #2D5A8C;
+            --accent: #3B82F6;
+            --accent-light: #60A5FA;
+            --warning: #6366F1;
+            --highlight: #7C3AED;
+            --highlight-light: #A78BFA;
+            --background: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            /* Added teal color scheme for the step indicators */
+            /* Updated colour palette to match the image colour (#689CC8).  */
+            /* Use the same colour for dark and light variants to ensure a uniform appearance. */
+            --teal-dark: #689CC8;
+            --teal-light: #689CC8;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 3rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 2.25rem;
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 0 2rem;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-logo i {
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: none;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+            }
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .animate-slide-in-left {
+            animation: slideInLeft 0.6s ease-out forwards;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--background) 0%, #EFF6FF 100%);
+            padding: 5rem 0;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .hero {
+                padding: 8rem 0;
+            }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        @media (min-width: 768px) {
+            .hero-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .hero-content {
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--highlight);
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 32rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 640px) {
+            .hero-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            box-shadow: var(--shadow-lg);
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 58, 95, 0.05);
+        }
+
+        .hero-image {
+            position: relative;
+            height: 24rem;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(30, 58, 95, 0.2), transparent);
+        }
+
+        /* Features Section */
+        .features {
+            background: var(--card-bg);
+            padding: 5rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .features {
+                padding: 8rem 0;
+            }
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 32rem;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .features-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            background: var(--card-bg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            /* lighten border color and remove excessive shadow since images section no longer has shadows */
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            font-size: 1.75rem;
+            color: var(--highlight);
+        }
+
+        .feature-card:hover .feature-icon {
+            /* Use a lighter shade of purple when hovering */
+            background: var(--highlight-light);
+            color: var(--highlight);
+            transform: scale(1.1);
+        }
+
+        /*
+         * Override the colour scheme for the primary features section.
+         * These rules only apply to the section with id="features" that lists
+         * Technique Uncovering, Detailed Technique Reports, and Awareness Training Ready.
+         * The icons and hover states are updated to match the dark blue palette
+         * used throughout the rest of the site. Inline styles on other sections
+         * (e.g., the In‑Mail Plugins section) will remain unchanged.
+         */
+        #features .feature-icon {
+            /* Soft dark blue background tint */
+            background: rgba(30, 58, 95, 0.1);
+            /* Dark blue icon colour */
+            color: var(--primary);
+        }
+
+        #features .feature-card:hover .feature-icon {
+            /* Dark blue background on hover */
+            background: var(--primary);
+            /* White icon when hovered */
+            color: white;
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* How It Works Section */
+        .how-it-works {
+            /* Removed gradient background for a plain appearance */
+            background: var(--card-bg);
+            padding: 5rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .how-it-works {
+                padding: 8rem 0;
+            }
+        }
+
+        .how-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        @media (min-width: 768px) {
+            .how-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .how-image {
+        position: relative;
+        height: 24rem;
+        /* Remove rounded corners and shadow to keep it plain */
+        border-radius: 0;
+        overflow: visible;
+        box-shadow: none;
+        order: 2;
+        }
+
+        @media (min-width: 768px) {
+            .how-image {
+                order: 1;
+            }
+        }
+
+        .how-image img {
+            width: 100%;
+            height: 100%;
+            /* Use contain to prevent cropping and ensure the entire image is visible */
+            object-fit: contain;
+            object-position: center;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .how-steps {
+            order: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .how-steps {
+                order: 2;
+            }
+        }
+
+        .step {
+            display: flex;
+            gap: 1rem;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .step:nth-child(1) { animation-delay: 0.1s; }
+        .step:nth-child(2) { animation-delay: 0.2s; }
+        .step:nth-child(3) { animation-delay: 0.3s; }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 3rem;
+            height: 3rem;
+            /* Use the image colour directly for the default step indicator */
+            background: #689CC8;
+            color: white;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            transition: background 0.3s ease, transform 0.3s ease;
+    position: relative;
+    overflow: visible;
+        }
+
+        /* Active step styling for carousel */
+        .step.active .step-number {
+            /* Use a much lighter shade of purple when the step is active */
+            /* Slightly enlarge the active step */
+            transform: scale(1.1);
+        }
+
+        /* When the step number itself is marked active, use an even lighter purple */
+        .step-number.active {
+            /* Use a lighter teal for the active step number */
+            /* Use the same colour for active state */
+            background: #689CC8 !important;
+            /* Keep the text white for contrast */
+            color: white !important;
+        }
+
+        /* Progress ring overlay for step numbers */
+        .step-number span {
+            position: relative;
+            z-index: 2;
+        }
+        .progress-ring {
+            position: absolute;
+            /* Expand the progress ring so that it sits just outside the rounded square */
+            top: -4px;
+            left: -4px;
+            width: calc(100% + 8px);
+            height: calc(100% + 8px);
+            pointer-events: none;
+        }
+        .progress-ring__background {
+            opacity: 0.2;
+        }
+        .progress-ring__rect {
+            /* values for dash lengths will be set via JavaScript */
+        }
+
+        .step-content h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /*
+         * Override progress ring colours to match the image colour (#689CC8).
+         * Adding a CSS rule with !important ensures that the stroke defined here
+         * takes precedence over SVG presentation attributes.
+         */
+        .progress-ring__background,
+        .progress-ring__rect {
+            stroke: #689CC8 !important;
+        }
+
+        /* Detection Techniques Section */
+        .detection {
+            background: var(--card-bg);
+            padding: 5rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .detection {
+                padding: 8rem 0;
+            }
+        }
+
+        .detection-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .detection-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .detection-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            transition: background 0.3s ease;
+        }
+
+        .detection-item:hover {
+            background: #F3F4F6;
+        }
+
+        .detection-item i {
+            font-size: 2rem;
+            /* Use teal for deception technique icons instead of purple */
+            color: var(--teal-dark);
+            flex-shrink: 0;
+        }
+
+        .detection-item span {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Try Now Section */
+        .try-now {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 5rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .try-now {
+                padding: 8rem 0;
+            }
+        }
+
+        .try-now-content {
+            max-width: 56rem;
+            margin: 0 auto;
+        }
+
+        .try-now-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .try-now-header h2 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .try-now-header p {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .analyzer-box {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .analyzer-form {
+            padding: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .analyzer-form {
+                padding: 3rem;
+            }
+        }
+
+        .analyzer-form h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            height: 12rem;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-size: 1rem;
+            resize: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group textarea::placeholder {
+            color: rgba(31, 41, 55, 0.5);
+        }
+
+        .form-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .form-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .form-buttons .btn {
+            flex: 1;
+            padding: 1.5rem;
+        }
+
+        .analyzer-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: #EFF6FF;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (min-width: 768px) {
+            .analyzer-info {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-item .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-item p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .form-note {
+            text-align: center;
+            font-size: 0.875rem;
+            color: rgba(31, 41, 55, 0.7);
+            margin-top: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 3rem 0 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .footer-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo i {
+            font-size: 1.5rem;
+        }
+
+        .footer-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 2rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+            h2 {
+                font-size: 1.75rem;
+            }
+            .hero-description {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="nav-content">
+                <div class="nav-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>PhishLens</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#try-now">Try Now</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge">🛡️ Vision Against Digital Deception</div>
+                    <h1 class="hero-title">Uncover the Techniques Behind the Deception</h1>
+                    <p class="hero-description">
+                        PhishLens goes beyond detection. We analyze suspicious emails to reveal the phishing techniques, manipulation tactics, and deceptive patterns used by attackers. Perfect for security awareness training and understanding modern email threats.
+                    </p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" onclick="document.getElementById('try-now').scrollIntoView({behavior: 'smooth'})">
+                            Try Now <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button class="btn btn-secondary">Learn More</button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&h=600&fit=crop" alt="Email Security Visualization">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Powerful Detection & Analysis Features</h2>
+                <p>Uncover the techniques behind phishing attacks. PhishLens combines advanced pattern recognition with AI analysis to reveal how attackers deceive users</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <h3>Technique Uncovering</h3>
+                    <p>Get real-time analysis that reveals the specific phishing techniques used. Our engine identifies spoofing, social engineering, credential harvesting, and malicious links in seconds.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                    <h3>Detailed Technique Reports</h3>
+                    <p>Comprehensive breakdown showing exactly how attackers try to deceive. Risk scores, technique identification, and evidence help you understand the deception tactics.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                    <h3>Awareness Training Ready</h3>
+                    <p>Perfect for security awareness programs. Understand the psychology and methods behind phishing to train users on recognizing and avoiding these threats.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2 style="text-align: center; color: var(--primary); margin-bottom: 4rem;">How We Uncover Deception</h2>
+            <div class="how-grid">
+                <div class="how-image">
+                    <!-- The image here will be replaced dynamically via JS for carousel -->
+                    <img id="carousel-image" src="https://picsum.photos/seed/phish1/800/600" alt="Security Analysis">
+                </div>
+                <div class="how-steps">
+                    <div class="step">
+                        <div class="step-number">
+                            <span>1</span>
+                            <!-- Progress ring around the number -->
+                            <svg class="progress-ring" width="56" height="56">
+                                <!-- Background rounded rectangle -->
+                                <rect class="progress-ring__background" x="2" y="2" width="52" height="52" rx="14" ry="14" fill="transparent" stroke="#689CC8" stroke-width="3"></rect>
+                                <!-- Foreground rounded rectangle that will animate -->
+                                <rect class="progress-ring__rect" x="2" y="2" width="52" height="52" rx="14" ry="14" fill="transparent" stroke="#689CC8" stroke-width="3"></rect>
+                            </svg>
+                        </div>
+                        <div class="step-content">
+                            <h3>Paste Your Email</h3>
+                            <p>Copy and paste the suspicious email content into PhishLens. We analyze the full email including headers, body, and links to understand the deception strategy.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">
+                            <span>2</span>
+                            <svg class="progress-ring" width="56" height="56">
+                                <rect class="progress-ring__background" x="2" y="2" width="52" height="52" rx="14" ry="14" fill="transparent" stroke="var(--teal-light)" stroke-width="3"></rect>
+                                <rect class="progress-ring__rect" x="2" y="2" width="52" height="52" rx="14" ry="14" fill="transparent" stroke="var(--teal-dark)" stroke-width="3"></rect>
+                            </svg>
+                        </div>
+                        <div class="step-content">
+                            <h3>Uncover Techniques</h3>
+                            <p>Our engine reveals the specific phishing techniques used: urgency tactics, authority impersonation, credential harvesting, social engineering, and more.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">
+                            <span>3</span>
+                            <svg class="progress-ring" width="56" height="56">
+                                <rect class="progress-ring__background" x="2" y="2" width="52" height="52" rx="14" ry="14" fill="transparent" stroke="var(--teal-light)" stroke-width="3"></rect>
+                                <rect class="progress-ring__rect" x="2" y="2" width="52" height="52" rx="14" ry="14" fill="transparent" stroke="var(--teal-dark)" stroke-width="3"></rect>
+                            </svg>
+                        </div>
+                        <div class="step-content">
+                            <h3>Learn &amp; Train</h3>
+                            <p>Receive a comprehensive analysis explaining exactly how the attacker tried to deceive you. Perfect for security awareness training and understanding modern threats.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detection Techniques Section -->
+    <section class="detection">
+        <div class="container">
+            <div class="section-header">
+                <h2>Deception Techniques We Uncover</h2>
+                <p>PhishLens reveals the sophisticated techniques attackers use to manipulate and deceive users</p>
+            </div>
+            <div class="detection-grid">
+                <div class="detection-item">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Urgency Tactics</span>
+                </div>
+                <div class="detection-item">
+                    <i class="fas fa-lock"></i>
+                    <span>Credential Harvesting</span>
+                </div>
+                <div class="detection-item">
+                    <i class="fas fa-bolt"></i>
+                    <span>Malicious Links</span>
+                </div>
+                <div class="detection-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Authority Impersonation</span>
+                </div>
+                <div class="detection-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Social Engineering</span>
+                </div>
+                <div class="detection-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Deceptive Patterns</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- In-Mail Plugins Section -->
+    <section class="features" style="background: linear-gradient(135deg, #F0F4F8 0%, #E8ECEF 100%);">
+        <div class="container">
+            <div class="section-header">
+                <h2>In-Mail Plugins Coming Soon</h2>
+                <p>Analyze emails directly in your inbox with our upcoming browser extensions and email client plugins</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" style="border: 2px dashed var(--border-color); opacity: 0.7;">
+                    <!-- Adjust plugin icons to match the primary blue colour scheme -->
+                    <div class="feature-icon" style="background: rgba(30, 58, 95, 0.12); color: var(--primary);"><i class="fas fa-envelope"></i></div>
+                    <h3>Gmail Plugin</h3>
+                    <p>Analyze suspicious emails directly from your Gmail inbox. Get instant technique uncovering without leaving your email client.</p>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--primary); font-weight: 600; font-size: 0.875rem;">Coming Soon</div>
+                </div>
+                <div class="feature-card" style="border: 2px dashed var(--border-color); opacity: 0.7;">
+                    <!-- Adjust plugin icons to match the primary blue colour scheme -->
+                    <div class="feature-icon" style="background: rgba(30, 58, 95, 0.12); color: var(--primary);"><i class="fas fa-globe"></i></div>
+                    <h3>Browser Extension</h3>
+                    <p>Scan emails from any webmail provider. Our extension adds PhishLens analysis to your browser for seamless threat uncovering.</p>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--primary); font-weight: 600; font-size: 0.875rem;">Coming Soon</div>
+                </div>
+                <div class="feature-card" style="border: 2px dashed var(--border-color); opacity: 0.7;">
+                    <!-- Adjust plugin icons to match the primary blue colour scheme -->
+                    <div class="feature-icon" style="background: rgba(30, 58, 95, 0.12); color: var(--primary);"><i class="fas fa-windows"></i></div>
+                    <h3>Outlook Integration</h3>
+                    <p>Integrated directly into Microsoft Outlook. Uncover deception techniques without switching applications.</p>
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--primary); font-weight: 600; font-size: 0.875rem;">Coming Soon</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Try Now Section -->
+    <section class="try-now" id="try-now">
+        <div class="container">
+            <div class="try-now-content">
+                <div class="try-now-header">
+                    <h2>Ready to Understand Email Deception?</h2>
+                    <p>Test PhishLens now with your own suspicious emails. Uncover the techniques and tactics used to deceive users.</p>
+                </div>
+
+                <div class="analyzer-box">
+                    <form class="analyzer-form" method="POST" action="http://localhost:5000/" target="_blank">
+                        <h3>Email Phishing Analyzer</h3>
+                        <div class="form-group">
+                            <label for="email">Paste your suspicious email below:</label>
+                            <textarea id="email" name="email" placeholder="Paste the full email content here, including headers if possible..." required></textarea>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn btn-primary">
+                                Analyze Email <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <button type="button" class="btn btn-secondary" style="background: white; color: var(--primary); border: 2px solid var(--primary);" onclick="document.getElementById('email').value = ''">
+                                Clear
+                            </button>
+                        </div>
+                        <p class="form-note">Your email is analyzed locally. We don't store or share your data.</p>
+                    </form>
+
+                    <div class="analyzer-info">
+                        <div class="info-item">
+                            <div class="number">Instant</div>
+                            <p>Real-time analysis in seconds</p>
+                        </div>
+                        <div class="info-item">
+                            <div class="number">Detailed</div>
+                            <p>Comprehensive threat reports</p>
+                        </div>
+                        <div class="info-item">
+                            <div class="number">Secure</div>
+                            <p>Your data stays private</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>PhishLens</span>
+                    </div>
+                    <p>Protecting your inbox from phishing threats.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#try-now">Try Now</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Security</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Security</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <ul>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">GitHub</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-divider">
+                <p>&copy; 2024 PhishLens. All rights reserved. | Protecting inboxes worldwide.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Carousel for How It Works section with progress timer
+        document.addEventListener('DOMContentLoaded', () => {
+            // Images for each step. Replace these paths with your own assets as needed.
+            const images = [
+                "{{ url_for('static', filename='images/Webinar-bro.png') }}",
+                "{{ url_for('static', filename='images/Emails.png') }}",
+                "{{ url_for('static', filename='images/Artificial intelligence-amico.png') }}"
+            ];
+
+            const imageEl = document.getElementById('carousel-image');
+            const steps = document.querySelectorAll('.how-steps .step');
+            // collect all progress ring rectangles
+            const progressRings = document.querySelectorAll('.progress-ring__rect');
+            // set up the stroke length for each ring using its path length
+            progressRings.forEach(ring => {
+                const length = ring.getTotalLength();
+                ring.dataset.circumference = length;
+                ring.style.strokeDasharray = `${length} ${length}`;
+                ring.style.strokeDashoffset = length;
+            });
+
+            let current = 0;
+
+            function animateRing(idx) {
+                progressRings.forEach((ring, i) => {
+                    const circumference = ring.dataset.circumference;
+                    // reset ring
+                    ring.style.transition = 'none';
+                    ring.style.strokeDashoffset = circumference;
+                    if (i === idx) {
+                        // start animation for current ring after a tiny delay to allow resetting
+                        setTimeout(() => {
+                            ring.style.transition = 'stroke-dashoffset 3s linear';
+                            ring.style.strokeDashoffset = '0';
+                        }, 50);
+                    }
+                });
+            }
+
+            function updateCarousel() {
+                // update image with fade effect
+                imageEl.style.opacity = 0;
+                setTimeout(() => {
+                    imageEl.src = images[current];
+                    imageEl.style.opacity = 1;
+                }, 400);
+
+                // update step highlights and set background colours explicitly
+                steps.forEach((step, idx) => {
+                    const numberDiv = step.querySelector('.step-number');
+                    if (idx === current) {
+                        step.classList.add('active');
+                        if (numberDiv) {
+                            numberDiv.classList.add('active');
+                        }
+                    } else {
+                        step.classList.remove('active');
+                        if (numberDiv) {
+                            numberDiv.classList.remove('active');
+                        }
+                    }
+                });
+                // animate ring for current step
+                animateRing(current);
+
+                current = (current + 1) % images.length;
+            }
+
+            // initial call
+            updateCarousel();
+            // loop every 3 seconds
+            setInterval(updateCarousel, 3000);
+        });
+    </script>
+</body>
+</html>
